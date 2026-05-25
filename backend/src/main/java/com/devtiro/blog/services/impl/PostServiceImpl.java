@@ -88,6 +88,7 @@ public class PostServiceImpl implements PostService {
 
         Set<UUID> categoryIds = createPostRequest.getCategoryIds();
         List<Category> categories;
+        Category primaryCategory = null;
         
         // If no categories are selected, assign a random one from available categories
         if (categoryIds == null || categoryIds.isEmpty()) {
@@ -95,13 +96,20 @@ public class PostServiceImpl implements PostService {
             if (!allCategories.isEmpty()) {
                 // Pick a random category
                 int randomIndex = (int) (Math.random() * allCategories.size());
-                categories = List.of(allCategories.get(randomIndex));
+                primaryCategory = allCategories.get(randomIndex);
+                categories = List.of(primaryCategory);
             } else {
                 categories = new ArrayList<>();
             }
         } else {
             categories = categoryService.getCategoriesByIds(categoryIds);
+            // Set the first selected category as primary
+            if (!categories.isEmpty()) {
+                primaryCategory = categories.get(0);
+            }
         }
+        
+        newPost.setPrimaryCategory(primaryCategory);
         newPost.setCategories(new HashSet<>(categories));
 
         Set<UUID> tagIds = createPostRequest.getTagIds();
@@ -126,7 +134,26 @@ public class PostServiceImpl implements PostService {
         Set<UUID> existingCategoryIds = existingPost.getCategories().stream().map(Category::getId).collect(Collectors.toSet());
         Set<UUID> updatePostRequestCategoryIds = updatePostRequest.getCategoryIds();
         if(!existingCategoryIds.equals(updatePostRequestCategoryIds)) {
-            List<Category> newCategories = categoryService.getCategoriesByIds(updatePostRequestCategoryIds);
+            List<Category> newCategories;
+            // If no categories are selected, assign a random one
+            if (updatePostRequestCategoryIds == null || updatePostRequestCategoryIds.isEmpty()) {
+                List<Category> allCategories = categoryService.listCategories();
+                if (!allCategories.isEmpty()) {
+                    int randomIndex = (int) (Math.random() * allCategories.size());
+                    Category randomCategory = allCategories.get(randomIndex);
+                    newCategories = List.of(randomCategory);
+                    existingPost.setPrimaryCategory(randomCategory);
+                } else {
+                    newCategories = new ArrayList<>();
+                    existingPost.setPrimaryCategory(null);
+                }
+            } else {
+                newCategories = categoryService.getCategoriesByIds(updatePostRequestCategoryIds);
+                // Set the first selected category as primary
+                if (!newCategories.isEmpty()) {
+                    existingPost.setPrimaryCategory(newCategories.get(0));
+                }
+            }
             existingPost.setCategories(new HashSet<>(newCategories));
         }
 

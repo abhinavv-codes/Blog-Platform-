@@ -21,7 +21,8 @@ public class UpdatePostRequest {
 
     private String content;
 
-    private UUID categoryId;
+    @Builder.Default
+    private Set<UUID> categoryIds = new HashSet<>();
 
     @Builder.Default
     private Set<UUID> tagIds = new HashSet<>();

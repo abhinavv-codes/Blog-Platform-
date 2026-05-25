@@ -52,16 +52,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = useCallback(async (email: string, password: string) => {
     try {
+      console.log('Attempting login with email:', email);
       const response = await apiService.login({ email, password });
+      console.log('Login successful, token:', response.token);
       
       localStorage.setItem('token', response.token);
       setToken(response.token);
       setIsAuthenticated(true);
+      console.log('Auth state updated');
 
       // TODO: Add endpoint to fetch user profile after login
       // const userProfile = await apiService.getUserProfile();
       // setUser(userProfile);
     } catch (error) {
+      console.error('Login error:', error);
       throw error;
     }
   }, []);

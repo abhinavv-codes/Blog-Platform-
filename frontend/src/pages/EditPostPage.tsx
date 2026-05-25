@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Card,
   CardBody,
   CardHeader,
   Button,
+  Skeleton,
 } from '@nextui-org/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, AlertCircle } from 'lucide-react';
 import { apiService, Post, Category, Tag, PostStatus } from '../services/apiService';
 import PostForm from '../components/PostForm';
 
@@ -51,7 +53,7 @@ const EditPostPage: React.FC = () => {
   const handleSubmit = async (postData: {
     title: string;
     content: string;
-    categoryId: string;
+    categoryIds: string[];
     tagIds: string[];
     status: PostStatus;
   }) => {
@@ -83,58 +85,91 @@ const EditPostPage: React.FC = () => {
     }
   };
 
-  if (loading) {
+  if (loading || categories.length === 0 || tags.length === 0) {
     return (
-      <div className="max-w-4xl mx-auto px-4">
-        <Card className="w-full animate-pulse">
-          <CardBody>
-            <div className="h-8 bg-default-200 rounded w-3/4 mb-4"></div>
-            <div className="space-y-3">
-              <div className="h-4 bg-default-200 rounded w-full"></div>
-              <div className="h-4 bg-default-200 rounded w-full"></div>
-              <div className="h-4 bg-default-200 rounded w-2/3"></div>
-            </div>
-          </CardBody>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <Card className="shadow-sm border border-gray-200 dark:border-gray-700 rounded-2xl">
+            <CardBody className="p-6 md:p-8">
+              <div className="space-y-4">
+                <Skeleton className="h-10 rounded-lg w-1/4" />
+                <Skeleton className="h-8 rounded-lg w-1/3" />
+                <div className="space-y-3 mt-8">
+                  <Skeleton className="h-12 rounded-lg w-full" />
+                  <Skeleton className="h-96 rounded-lg w-full" />
+                  <Skeleton className="h-10 rounded-lg w-full" />
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4">
-      <Card className="w-full">
-        <CardHeader className="flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="flat"
-              startContent={<ArrowLeft size={16} />}
-              onClick={handleCancel}
-            >
-              Back
-            </Button>
-            <h1 className="text-2xl font-bold">
-              {id ? 'Edit Post' : 'Create New Post'}
-            </h1>
-          </div>
-        </CardHeader>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="space-y-6"
+        >
+          <Card className="shadow-sm hover:shadow-md transition-shadow border border-gray-200 dark:border-gray-700 rounded-2xl">
+            <CardHeader className="flex justify-between items-center p-6 md:p-8 pb-0">
+              <div className="flex items-center gap-4">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button
+                    isIconOnly
+                    variant="light"
+                    onClick={handleCancel}
+                    className="rounded-lg"
+                  >
+                    <ArrowLeft size={20} />
+                  </Button>
+                </motion.div>
+                <div>
+                  <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
+                    {id ? 'Edit Post' : 'Create New Post'}
+                  </h1>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    {id ? 'Update your article and publish' : 'Share your thoughts with the world'}
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
 
-        <CardBody>
-          {error && (
-            <div className="mb-4 p-4 text-red-500 bg-red-50 rounded-lg">
-              {error}
-            </div>
-          )}
+            <CardBody className="p-6 md:p-8">
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-3"
+                >
+                  <AlertCircle size={20} />
+                  <div>
+                    <p className="font-semibold">Error saving post</p>
+                    <p className="text-sm">{error}</p>
+                  </div>
+                </motion.div>
+              )}
 
-          <PostForm
-            initialPost={post}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
-            categories={categories}
-            availableTags={tags}
-            isSubmitting={isSubmitting}
-          />
-        </CardBody>
-      </Card>
+              <PostForm
+                initialPost={post}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+                categories={categories}
+                availableTags={tags}
+                isSubmitting={isSubmitting}
+              />
+            </CardBody>
+          </Card>
+        </motion.div>
+      </div>
     </div>
   );
 };

@@ -50,4 +50,9 @@ public class CategoryServiceImpl implements CategoryService {
                 .orElseThrow(() -> new EntityNotFoundException("Category not found with id" + id));
     }
 
+    @Override
+    public List<Category> getCategoriesByIds(java.util.Set<UUID> ids) {
+        return categoryRepository.findAllById(ids);
+    }
+
 }

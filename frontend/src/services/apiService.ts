@@ -31,7 +31,7 @@ export interface Post {
     id: string;
     name: string;
   };
-  category: Category;
+  categories: Category[];
   tags: Tag[];
   readingTime?: number;
   createdAt: string;
@@ -42,7 +42,7 @@ export interface Post {
 export interface CreatePostRequest {
   title: string;
   content: string;
-  categoryId: string;
+  categoryIds: string[];
   tagIds: string[];
   status: PostStatus;
 }

@@ -24,7 +24,8 @@ public class Category {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "category")
+    @ManyToMany(mappedBy = "categories")
+    @Builder.Default
     private List<Post> posts = new ArrayList<>();
 
     @Override

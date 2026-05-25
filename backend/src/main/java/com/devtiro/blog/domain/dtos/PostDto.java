@@ -19,8 +19,10 @@ public class PostDto {
     private String title;
     private String content;
     private AuthorDto author;
-    private CategoryDto category;
-    private Set<TagDto> tags;
+    @Builder.Default
+    private Set<CategoryDto> categories = new java.util.HashSet<>();
+    @Builder.Default
+    private Set<TagDto> tags = new java.util.HashSet<>();
     private Integer readingTime;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

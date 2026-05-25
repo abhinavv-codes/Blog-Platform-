@@ -14,7 +14,7 @@ import org.mapstruct.ReportingPolicy;
 public interface PostMapper {
 
     @Mapping(target = "author", source = "author")
-    @Mapping(target = "category", source = "category")
+    @Mapping(target = "categories", source = "categories")
     @Mapping(target = "tags", source = "tags")
     @Mapping(target = "status", source = "status")
     PostDto toDto(Post post);

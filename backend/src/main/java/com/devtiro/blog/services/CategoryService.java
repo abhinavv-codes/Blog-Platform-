@@ -10,4 +10,5 @@ public interface CategoryService {
     Category createCategory(Category category);
     void deleteCategory(UUID id);
     Category getCategoryById(UUID id);
+    List<Category> getCategoriesByIds(java.util.Set<UUID> ids);
 }

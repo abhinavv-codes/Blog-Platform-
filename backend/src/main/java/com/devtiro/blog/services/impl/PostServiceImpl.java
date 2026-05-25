@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -85,8 +86,23 @@ public class PostServiceImpl implements PostService {
         newPost.setAuthor(user);
         newPost.setReadingTime(calculateReadingTime(createPostRequest.getContent()));
 
-        Category category = categoryService.getCategoryById(createPostRequest.getCategoryId());
-        newPost.setCategory(category);
+        Set<UUID> categoryIds = createPostRequest.getCategoryIds();
+        List<Category> categories;
+        
+        // If no categories are selected, assign a random one from available categories
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            List<Category> allCategories = categoryService.listCategories();
+            if (!allCategories.isEmpty()) {
+                // Pick a random category
+                int randomIndex = (int) (Math.random() * allCategories.size());
+                categories = List.of(allCategories.get(randomIndex));
+            } else {
+                categories = new ArrayList<>();
+            }
+        } else {
+            categories = categoryService.getCategoriesByIds(categoryIds);
+        }
+        newPost.setCategories(new HashSet<>(categories));
 
         Set<UUID> tagIds = createPostRequest.getTagIds();
         List<Tag> tags = tagService.getTagByIds(tagIds);
@@ -107,10 +123,11 @@ public class PostServiceImpl implements PostService {
         existingPost.setStatus(updatePostRequest.getStatus());
         existingPost.setReadingTime(calculateReadingTime(postContent));
 
-        UUID updatePostRequestCategoryId = updatePostRequest.getCategoryId();
-        if(!existingPost.getCategory().getId().equals(updatePostRequestCategoryId)) {
-            Category newCategory = categoryService.getCategoryById(updatePostRequestCategoryId);
-            existingPost.setCategory(newCategory);
+        Set<UUID> existingCategoryIds = existingPost.getCategories().stream().map(Category::getId).collect(Collectors.toSet());
+        Set<UUID> updatePostRequestCategoryIds = updatePostRequest.getCategoryIds();
+        if(!existingCategoryIds.equals(updatePostRequestCategoryIds)) {
+            List<Category> newCategories = categoryService.getCategoriesByIds(updatePostRequestCategoryIds);
+            existingPost.setCategories(new HashSet<>(newCategories));
         }
 
         Set<UUID> existingTagIds = existingPost.getTags().stream().map(Tag::getId).collect(Collectors.toSet());

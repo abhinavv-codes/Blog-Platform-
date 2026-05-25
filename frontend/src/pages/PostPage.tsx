@@ -221,9 +221,11 @@ const PostPage: React.FC<PostPageProps> = ({
         <CardFooter className="flex flex-col items-start gap-4">
           <Divider />
           <div className="flex flex-wrap gap-2">
-            <Chip color="primary" variant="flat">
-              {post.category.name}
-            </Chip>
+            {post.categories.map((category) => (
+              <Chip key={category.id} color="primary" variant="flat">
+                {category.name}
+              </Chip>
+            ))}
             {post.tags.map((tag) => (
               <Chip
                 key={tag.id}

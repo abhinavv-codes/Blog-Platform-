@@ -15,13 +15,16 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
+    console.log('Login form submitted with email:', email);
 
     try {
-      const response = await apiService.login({ email, password });
-      login(response);
+      await login(email, password);
+      console.log('Login successful, navigating to home');
       navigate('/');
     } catch (err: any) {
-      setError(err.message || 'Failed to login. Please try again.');
+      console.error('Login failed:', err);
+      const errorMessage = err.message || 'Failed to login. Please try again.';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

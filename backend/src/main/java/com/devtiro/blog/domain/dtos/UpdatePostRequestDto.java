@@ -30,8 +30,9 @@ public class UpdatePostRequestDto {
     @Size(min = 10, max = 50000, message = "Content must be between {min} and {max} characters")
     private String content;
 
-    @NotNull(message = "Category ID is required")
-    private UUID categoryId;
+    @NotNull(message = "At least one category is required")
+    @Size(min = 1, message = "At least one category is required")
+    private Set<UUID> categoryIds = new HashSet<>();
 
     @Builder.Default
     @Size(max = 10, message = "Maximum {max} tags allowed")
